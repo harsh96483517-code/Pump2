@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="पंपसेट मैनेजर प्रो"
+        android:label="PumpSet Manager Pro"
         android:theme="@style/Theme.Pump"
         android:allowBackup="true">
         <activity

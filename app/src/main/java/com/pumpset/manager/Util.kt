@@ -16,7 +16,7 @@ fun toast(c: Context, m: String) = Toast.makeText(c, m, Toast.LENGTH_SHORT).show
 
 fun fmtDur(m: Int): String {
     val h = m / 60; val mm = m % 60
-    return when { h > 0 && mm > 0 -> "$h घंटे $mm मिनट"; h > 0 -> "$h घंटे"; else -> "$mm मिनट" }
+    return when { h > 0 && mm > 0 -> "${h}h ${mm}m"; h > 0 -> "${h}h"; else -> "${mm}m" }
 }
 
 fun money(v: Double): String {
@@ -32,36 +32,36 @@ fun fmtTime(min: Int): String {
 fun billLines(s: Store, r: Rec): List<Pair<String, String>> {
     val c = s.cust(r.customerId)
     val l = mutableListOf(
-        "बिल नंबर" to "#${r.billNo}", "ग्राहक" to (c?.name ?: "-"), "गाँव" to (c?.village ?: "-"), "तारीख" to r.date,
-        "शुरू" to fmtTime(r.startMin),
-        "बंद" to (fmtTime(r.endMin) + if (r.extraDays > 0) " (+${r.extraDays} दिन)" else ""),
-        "कुल समय" to fmtDur(r.minutes), "दर प्रति घंटा" to money(r.rate),
+        "Bill no." to "#${r.billNo}", "Customer" to (c?.name ?: "-"), "Village" to (c?.village ?: "-"), "Date" to r.date,
+        "Start" to fmtTime(r.startMin),
+        "Stop" to (fmtTime(r.endMin) + if (r.extraDays > 0) " (+${r.extraDays} d)" else ""),
+        "Total running time" to fmtDur(r.minutes), "Rate per hour" to money(r.rate),
     )
-    if (r.fixed > 0) l.add("तय शुल्क" to money(r.fixed))
-    l.add("कुल सेवा शुल्क" to money(r.service))
-    if (r.deduction > 0) l.add("तेल/अन्य कटौती" to "- " + money(r.deduction))
-    l.add("देय राशि" to money(r.payable)); l.add("जमा राशि" to money(r.paid)); l.add("बकाया" to money(r.remaining))
+    if (r.fixed > 0) l.add("Fixed charge" to money(r.fixed))
+    l.add("Service charges" to money(r.service))
+    if (r.deduction > 0) l.add("Oil / other deduction" to "- " + money(r.deduction))
+    l.add("Net payable" to money(r.payable)); l.add("Amount paid" to money(r.paid)); l.add("Balance due" to money(r.remaining))
     return l
 }
 
 fun billText(s: Store, r: Rec): String {
     val c = s.cust(r.customerId)
-    return "🧾 *${s.shop}*\nबिल नं: #${r.billNo}\n👤 ${c?.name ?: "-"} (${c?.village ?: "-"})\n📅 ${r.date}\n" +
-        "⏰ ${fmtTime(r.startMin)} से ${fmtTime(r.endMin)}\n⌛ कुल समय: ${fmtDur(r.minutes)}\n💰 दर: ${money(r.rate)}/घंटा\n" +
-        "🔧 सेवा शुल्क: ${money(r.service)}\n" + (if (r.deduction > 0) "➖ कटौती: ${money(r.deduction)}\n" else "") +
-        "✅ देय राशि: ${money(r.payable)}\n💵 जमा: ${money(r.paid)}\n⚠️ बकाया: *${money(r.remaining)}*\n\nधन्यवाद 🙏"
+    return "🧾 *${s.shop}*\nBill #${r.billNo}\n👤 ${c?.name ?: "-"} (${c?.village ?: "-"})\n📅 ${r.date}\n" +
+        "⏰ ${fmtTime(r.startMin)} to ${fmtTime(r.endMin)}\n⌛ Running time: ${fmtDur(r.minutes)}\n💰 Rate: ${money(r.rate)}/hour\n" +
+        "🔧 Service charges: ${money(r.service)}\n" + (if (r.deduction > 0) "➖ Deduction: ${money(r.deduction)}\n" else "") +
+        "✅ Net payable: ${money(r.payable)}\n💵 Paid: ${money(r.paid)}\n⚠️ Balance due: *${money(r.remaining)}*\n\nThank you 🙏"
 }
 
 fun customerText(s: Store, c: Customer): String {
     val rs = s.recs.filter { it.customerId == c.id }
-    return "👤 *${c.name}* (${c.village})\n⌛ कुल समय: ${fmtDur(rs.sumOf { it.minutes })}\n💰 कुल रकम: ${money(rs.sumOf { it.payable })}\n" +
-        "💵 जमा: ${money(rs.sumOf { it.paid })}\n⚠️ बाकी: *${money(rs.sumOf { it.remaining })}*\n\n— ${s.shop}"
+    return "👤 *${c.name}* (${c.village})\n⌛ Total time: ${fmtDur(rs.sumOf { it.minutes })}\n💰 Total amount: ${money(rs.sumOf { it.payable })}\n" +
+        "💵 Paid: ${money(rs.sumOf { it.paid })}\n⚠️ Balance due: *${money(rs.sumOf { it.remaining })}*\n\n— ${s.shop}"
 }
 
 fun reportText(s: Store, title: String, st: Stats): String =
-    "📊 *${s.shop}*\n$title\n\n⌛ पंप चला: ${fmtDur(st.minutes)}\n👥 ग्राहक: ${st.customers}\n💰 कुल कमाई: ${money(st.gross)}\n" +
-        "⛽ तेल खर्च: ${money(st.oil)}\n🧾 अन्य खर्च: ${money(st.other)}\n💵 मिला भुगतान: ${money(st.received)}\n" +
-        "⚠️ बकाया: ${money(st.dues)}\n✅ शुद्ध मुनाफा: *${money(st.profit)}*"
+    "📊 *${s.shop}*\n$title\n\n⌛ Pump ran: ${fmtDur(st.minutes)}\n👥 Customers: ${st.customers}\n💰 Gross income: ${money(st.gross)}\n" +
+        "⛽ Oil expense: ${money(st.oil)}\n🧾 Other expenses: ${money(st.other)}\n💵 Payments received: ${money(st.received)}\n" +
+        "⚠️ Dues: ${money(st.dues)}\n✅ Net profit: *${money(st.profit)}*"
 
 fun shareWa(ctx: Context, text: String, mobile: String = "") {
     val digits = mobile.filter { it.isDigit() }.takeLast(10)
@@ -72,11 +72,11 @@ fun shareWa(ctx: Context, text: String, mobile: String = "") {
     }
     val i = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text) }
     try { ctx.startActivity(Intent(i).setPackage("com.whatsapp").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    catch (e: Exception) { ctx.startActivity(Intent.createChooser(i, "शेयर करें").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    catch (e: Exception) { ctx.startActivity(Intent.createChooser(i, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
 fun csvText(s: Store): String {
-    val sb = StringBuilder("\uFEFFबिल,तारीख,ग्राहक,गाँव,शुरू,बंद,मिनट,दर,सेवा शुल्क,कटौती,देय,जमा,बकाया,नोट\n")
+    val sb = StringBuilder("\uFEFFBill,Date,Customer,Village,Start,Stop,Minutes,Rate,Service,Deduction,Payable,Paid,Balance,Note\n")
     fun q(x: String) = "\"" + x.replace("\"", "\"\"") + "\""
     s.recs.forEach { r ->
         val c = s.cust(r.customerId)
@@ -94,18 +94,18 @@ fun makeBillPdf(s: Store, r: Rec, out: OutputStream) {
     p.color = 0xFFFFFFFF.toInt(); p.textSize = 30f; p.textAlign = Paint.Align.CENTER; cv.drawText("P", 70f, 81f, p)
     p.color = 0xFF111111.toInt(); p.textAlign = Paint.Align.LEFT; p.textSize = 24f; p.isFakeBoldText = true
     cv.drawText(s.shop, 115f, 78f, p)
-    p.isFakeBoldText = false; p.textSize = 13f; p.color = 0xFF666666.toInt(); cv.drawText("सेवा बिल / रसीद", 115f, 98f, p)
+    p.isFakeBoldText = false; p.textSize = 13f; p.color = 0xFF666666.toInt(); cv.drawText("Service bill / receipt", 115f, 98f, p)
     p.color = 0xFFCCCCCC.toInt(); cv.drawRect(40f, 120f, 555f, 122f, p)
     var y = 160f
     billLines(s, r).forEach { (k, v) ->
-        val bold = k == "देय राशि" || k == "बकाया"
+        val bold = k == "Net payable" || k == "Balance due"
         p.color = 0xFF444444.toInt(); p.textAlign = Paint.Align.LEFT; p.isFakeBoldText = false; p.textSize = 16f; cv.drawText(k, 50f, y, p)
         p.color = 0xFF111111.toInt(); p.textAlign = Paint.Align.RIGHT; p.isFakeBoldText = bold; cv.drawText(v, 545f, y, p)
         y += 34f
     }
     p.color = 0xFFCCCCCC.toInt(); cv.drawRect(40f, y, 555f, y + 2f, p)
     p.color = 0xFF666666.toInt(); p.textAlign = Paint.Align.CENTER; p.isFakeBoldText = false; p.textSize = 14f
-    cv.drawText("धन्यवाद 🙏", 297f, y + 40f, p)
+    cv.drawText("Thank you", 297f, y + 40f, p)
     doc.finishPage(page); doc.writeTo(out); doc.close()
 }
 

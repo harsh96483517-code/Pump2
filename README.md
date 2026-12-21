@@ -1,10 +1,10 @@
-# PumpSet Manager Pro (पंपसेट मैनेजर प्रो)
+# PumpSet Manager Pro
 
-Hindi Android app (Jetpack Compose) for pumpset running time, customers, diesel expenses, payments, bills (PDF + WhatsApp) and reports.
+English Android app (Jetpack Compose) for pumpset running time, customers, diesel expenses, payments, PDF bills, WhatsApp sharing and reports.
 
-UI theme/colors/typography come from **Glasmio** (`glasmio-core` only, Apache-2.0, see LICENSE and THIRD_PARTY_NOTICES.md).
+The UI is built on the full **Glasmio** library (all modules included: core, glass, icons, ui, scaffold, preference; Apache-2.0, see LICENSE).
 
-## APK from GitHub
+## Build the APK on GitHub
 1. Create a GitHub repo and upload everything in this folder (keep `.github/workflows/build.yml`).
-2. Open the **Actions** tab → **Build APK** (it runs on every push; or press *Run workflow*).
-3. When it turns green, open the run → **Artifacts** → download `PumpSet-Manager-Pro-APK` and install the `.apk` (Android 12+).
+2. Open **Actions** > **Build APK** (runs on every push, or press *Run workflow*).
+3. When it turns green, open the run > **Artifacts** > download `PumpSet-Manager-Pro-APK` and install the `.apk` (Android 12+).

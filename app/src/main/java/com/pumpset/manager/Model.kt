@@ -43,7 +43,7 @@ class Store(private val ctx: Context) {
     val customers = mutableStateListOf<Customer>()
     val recs = mutableStateListOf<Rec>()
     val exps = mutableStateListOf<Exp>()
-    var shop by mutableStateOf("पंपसेट मैनेजर प्रो")
+    var shop by mutableStateOf("PumpSet Manager Pro")
     var defRate by mutableStateOf(150.0)
     var perHourMode by mutableStateOf(false)
     var perHourExp by mutableStateOf(0.0)
@@ -132,10 +132,10 @@ class Store(private val ctx: Context) {
         val sm = st.hour * 60 + st.minute; val em = en.hour * 60 + en.minute
         val days = ChronoUnit.DAYS.between(st.toLocalDate(), en.toLocalDate()).toInt()
         val extra = (if (em < sm) days - 1 else days).coerceAtLeast(0)
-        val r = Rec(newId(), runCust, st.toLocalDate().toString(), sm, em, extra, defRate, 0.0, 0.0, 0.0, "टाइमर से सेव", nextBill)
+        val r = Rec(newId(), runCust, st.toLocalDate().toString(), sm, em, extra, defRate, 0.0, 0.0, 0.0, "Saved from timer", nextBill)
         runStart = 0L
-        val msg = if (r.minutes <= 0) "समय बहुत कम था, सेव नहीं हुआ"
-        else if (saveRec(r)) "सेव हो गया: ${fmtDur(r.minutes)}" else "यह काम पहले से दर्ज है"
+        val msg = if (r.minutes <= 0) "Run was too short, not saved"
+        else if (saveRec(r)) "Saved: ${fmtDur(r.minutes)}" else "This job is already recorded"
         save(); return msg
     }
 }
